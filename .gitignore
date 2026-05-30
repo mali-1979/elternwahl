@@ -1,0 +1,18 @@
+# Datenbank (enthält echte Wahldaten)
+*.db
+*.sqlite3
+
+# Hochgeladene Dateien
+uploads/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+env/
+
+# Betriebssystem
+.DS_Store
+Thumbs.db

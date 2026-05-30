@@ -1,0 +1,62 @@
+﻿{% extends "base.html" %}
+{% block title %}Datenschutzerklärung – {{ info.title }}{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+  <div style="margin-bottom:1.75rem;">
+    <h1>Datenschutzerklärung</h1>
+    <p class="subtitle">{{ info.school_name }} · {{ info.class_name }}</p>
+  </div>
+
+  <div class="card">
+    <div class="section-label">Verantwortliche Stelle</div>
+    <p>Verantwortlich für diese Wahlveranstaltung ist die Schule bzw. die Wahlleitung der Klasse
+    <strong>{{ info.class_name }}</strong> an der <strong>{{ info.school_name }}</strong>.</p>
+
+    <div class="divider"></div>
+    <div class="section-label">Welche Daten werden erhoben?</div>
+    <p>Im Rahmen dieser Elternsprecherwahl werden folgende personenbezogene Daten erhoben:</p>
+    <ul style="margin:0 0 1rem; padding-left:1.4rem; color:var(--text-mid);">
+      <li><strong>Name des Kindes</strong> – zur Identifikation der Stimmberechtigten (1 Stimme/Kind)</li>
+      <li><strong>Name des Elternteils</strong> – optional, nur bei Kandidatur</li>
+      <li><strong>Kurzvorstellung</strong> – optional, nur bei Kandidatur</li>
+    </ul>
+    <p>Die Stimmabgabe selbst ist <strong>vollständig anonym</strong>. Stimme und Person sind
+    technisch getrennt gespeichert und können nicht verknüpft werden.</p>
+
+    <div class="divider"></div>
+    <div class="section-label">Rechtsgrundlage (DSGVO)</div>
+    <p>Die Verarbeitung erfolgt auf Basis von <strong>Art. 6 Abs. 1 lit. a DSGVO</strong>
+    (Einwilligung) sowie des berechtigten Interesses nach <strong>Art. 6 Abs. 1 lit. f DSGVO</strong>
+    zur Durchführung demokratischer Schulmitwirkung gemäß den jeweiligen Landesschulgesetzen.</p>
+
+    <div class="divider"></div>
+    <div class="section-label">Datenspeicherung & Löschung</div>
+    <p>Alle personenbezogenen Daten werden ausschließlich zur Durchführung dieser Wahl verwendet
+    und <strong>spätestens {{ delete_days }} Tage nach dem Wahltag gelöscht</strong>.
+    Eine Weitergabe an Dritte findet nicht statt.</p>
+
+    <div class="divider"></div>
+    <div class="section-label">Ihre Rechte</div>
+    <p>Gemäß DSGVO haben Sie das Recht auf:</p>
+    <ul style="margin:0 0 1rem; padding-left:1.4rem; color:var(--text-mid);">
+      <li>Auskunft über gespeicherte Daten (Art. 15 DSGVO)</li>
+      <li>Berichtigung unrichtiger Daten (Art. 16 DSGVO)</li>
+      <li>Löschung Ihrer Daten (Art. 17 DSGVO)</li>
+      <li>Widerruf der Einwilligung (Art. 7 Abs. 3 DSGVO)</li>
+    </ul>
+    <p>Bitte wenden Sie sich dazu an die Wahlleitung der Klasse.</p>
+
+    <div class="divider"></div>
+    <div class="section-label">Technische Sicherheit</div>
+    <p>Die Daten werden auf dem Server der Schule gespeichert (Self-Hosted).
+    Die Verbindung ist verschlüsselt (HTTPS empfohlen).
+    Es werden keine Daten an externe Dienste übermittelt.</p>
+  </div>
+
+  <div style="text-align:center; margin-top:1.5rem;">
+    <a href="javascript:history.back()" class="btn btn-ghost">← Zurück</a>
+  </div>
+</div>
+{% endblock %}
+

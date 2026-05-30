@@ -1,0 +1,220 @@
+﻿{% extends "base.html" %}
+{% block title %}Admin – {{ info.title }}{% endblock %}
+{% block nav_title %}Admin · {{ info.title }}{% endblock %}
+
+{% block content %}
+<div class="page">
+
+  <!-- Header -->
+  <div class="d-flex justify-between align-center" style="margin-bottom:2rem; flex-wrap:wrap; gap:1rem;">
+    <div>
+      <h1 style="margin-bottom:.2rem;">Admin-Panel</h1>
+      <p class="subtitle mb-0">{{ info.school_name }} · {{ info.class_name }}
+        {% if info.wahlleitung %} · Wahlleitung: {{ info.wahlleitung }}{% endif %}
+      </p>
+    </div>
+    <div class="d-flex gap-sm" style="flex-wrap:wrap;">
+      <a href="/" target="_blank" class="btn btn-ghost btn-sm">🌐 Startseite</a>
+      <a href="/ergebnis" target="_blank" class="btn btn-ghost btn-sm">📊 Ergebnis</a>
+      <a href="/admin/pdf" class="btn btn-outline btn-sm">📄 PDF exportieren</a>
+    </div>
+  </div>
+
+  <!-- Phase Control -->
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="section-label">Wahlphase steuern</div>
+    <form method="post" action="/admin/phase">
+      <div class="phase-stepper">
+        <button type="submit" name="phase" value="registration"
+                class="phase-step {% if info.phase == 'registration' %}active-registration{% endif %}">
+          {% if info.phase == 'registration' %}✅{% else %}📋{% endif %}
+          Phase 1 · Anmeldung
+        </button>
+        <button type="submit" name="phase" value="voting"
+                class="phase-step {% if info.phase == 'voting' %}active-voting{% endif %}">
+          {% if info.phase == 'voting' %}✅{% else %}🗳️{% endif %}
+          Phase 2 · Abstimmung
+        </button>
+        <button type="submit" name="phase" value="results"
+                class="phase-step {% if info.phase == 'results' %}active-results{% endif %}">
+          {% if info.phase == 'results' %}✅{% else %}📊{% endif %}
+          Phase 3 · Ergebnis
+        </button>
+      </div>
+    </form>
+    <p class="form-hint" style="margin-top:.75rem; margin-bottom:0;">
+      Der QR-Code auf der Startseite zeigt immer die aktuelle Phase.
+      Eltern, die den Link scannen, landen automatisch auf der richtigen Seite.
+    </p>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid" style="grid-template-columns:repeat(4,1fr);">
+    <div class="stat-card">
+      <div class="stat-num">{{ total_participants }}</div>
+      <div class="stat-label">Registriert</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ results|length }}</div>
+      <div class="stat-label">Kandidaten</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ total_votes }}</div>
+      <div class="stat-label">Stimmen</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ participation_pct }}%</div>
+      <div class="stat-label">Beteiligung</div>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns:1fr 1fr; gap:1.5rem; margin-bottom:1.5rem;">
+
+    <!-- Live results -->
+    <div class="card">
+      <div class="section-label">Zwischenstand</div>
+      {% if results %}
+        {% for r in results %}
+        <div style="margin-bottom:1rem;">
+          <div class="d-flex justify-between align-center" style="margin-bottom:.3rem;">
+            <div class="d-flex align-center gap-sm">
+              <div class="rank-badge {% if loop.first %}first{% endif %}" style="width:24px;height:24px;font-size:.7rem;">
+                {% if loop.first %}🏆{% else %}{{ loop.index }}{% endif %}
+              </div>
+              <div>
+                <div class="fw-bold" style="font-size:.9rem;">{{ r.parent_name or '—' }}</div>
+                <div class="small text-muted">{{ r.child_name }}</div>
+              </div>
+            </div>
+            <div class="fw-heavy text-primary">{{ r.vote_count }}</div>
+          </div>
+          <div class="progress-wrap">
+            {% set pct = (r.vote_count / total_votes * 100) if total_votes else 0 %}
+            <div class="progress-bar {% if loop.first %}gold{% endif %}" style="width:{{ pct }}%"></div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="text-muted small">Noch keine Kandidaten vorhanden.</p>
+      {% endif %}
+    </div>
+
+    <!-- QR + Links -->
+    <div class="card" style="text-align:center;">
+      <div class="section-label">QR-Code für Eltern</div>
+      <img src="/qr" alt="QR-Code"
+           style="max-width:160px; border-radius:10px; border:2px solid var(--border);
+                  padding:6px; background:#fff; margin-bottom:.75rem;">
+      <div class="d-flex" style="flex-direction:column; gap:.5rem;">
+        <a href="/teilnehmen" target="_blank" class="btn btn-ghost btn-sm">📋 Anmeldeseite</a>
+        <a href="/waehlen"    target="_blank" class="btn btn-ghost btn-sm">🗳️ Abstimmungsseite</a>
+        <a href="/ergebnis"   target="_blank" class="btn btn-ghost btn-sm">📊 Ergebnisseite</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Participants Table -->
+  <div class="card" style="margin-bottom:1.5rem;">
+    <div class="d-flex justify-between align-center" style="margin-bottom:1rem;">
+      <div class="section-label" style="margin-bottom:0;">Alle Teilnehmer ({{ total_participants }})</div>
+      <input type="text" id="search" placeholder="Suchen…"
+             class="form-control" style="max-width:200px; padding:.4rem .75rem; font-size:.85rem;">
+    </div>
+
+    {% if participants %}
+    <div style="overflow-x:auto;">
+      <table class="data-table" id="ptable">
+        <thead>
+          <tr>
+            <th>Kind</th>
+            <th>Elternteil</th>
+            <th style="text-align:center;">Kandidat/in</th>
+            <th style="text-align:center;">Hat gewählt</th>
+            <th>Angemeldet</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in participants %}
+          <tr>
+            <td class="fw-bold">{{ p.child_name }}</td>
+            <td class="text-muted">{{ p.parent_name or '—' }}</td>
+            <td style="text-align:center;">
+              <form method="post" action="/admin/kandidat/{{ p.id }}/toggle" style="display:inline;">
+                {% if p.is_candidate %}
+                  <button type="submit" class="btn btn-sm"
+                          style="background:var(--gold-pale);color:var(--gold);border-color:var(--gold);"
+                          title="Kandidatur entfernen">⭐ Kandidat/in</button>
+                {% else %}
+                  <button type="submit" class="btn btn-ghost btn-sm"
+                          title="Als Kandidat/in markieren">☆ Markieren</button>
+                {% endif %}
+              </form>
+            </td>
+            <td style="text-align:center;">
+              {% if p.id in voted_ids %}
+                <span class="tag">✓ gewählt</span>
+              {% else %}
+                <span class="small text-muted">—</span>
+              {% endif %}
+            </td>
+            <td class="small text-muted">
+              {{ p.created_at[:16].replace('T',' ') }}
+            </td>
+            <td>
+              <form method="post" action="/admin/teilnehmer/{{ p.id }}/loeschen"
+                    onsubmit="return confirm('„{{ p.child_name }}" wirklich löschen?')">
+                <button type="submit" class="btn btn-danger btn-sm" title="Löschen">🗑</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="alert alert-info" style="margin:0;">
+        <span>ℹ️</span><div>Noch keine Anmeldungen.</div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- DSGVO: Data deletion -->
+  <div class="card card-sm" style="border:2px solid #FADBD8; background:#FEF9F9;">
+    <div class="d-flex justify-between align-center" style="flex-wrap:wrap; gap:1rem;">
+      <div>
+        <div class="fw-bold" style="color:#922B21; margin-bottom:.25rem;">🗑️ Datenlöschung (DSGVO)</div>
+        <p class="small text-muted mb-0">
+          Nach Abschluss der Wahl alle personenbezogenen Daten unwiderruflich löschen.
+          Das PDF-Protokoll vorher exportieren!
+        </p>
+      </div>
+      <form method="post" action="/admin/daten-loeschen"
+            onsubmit="return confirm('ACHTUNG: Alle Teilnehmer und Stimmen werden unwiderruflich gelöscht. Fortfahren?')">
+        <button type="submit" class="btn btn-sm"
+                style="background:#C0392B;color:#fff;border-color:#C0392B;">
+          Alle Daten löschen
+        </button>
+      </form>
+    </div>
+  </div>
+
+</div>
+
+{% block scripts %}
+<script>
+  // Live search filter
+  const search = document.getElementById('search');
+  const table  = document.getElementById('ptable');
+  if (search && table) {
+    search.addEventListener('input', () => {
+      const q = search.value.toLowerCase();
+      table.querySelectorAll('tbody tr').forEach(row => {
+        row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+      });
+    });
+  }
+</script>
+{% endblock %}
+{% endblock %}
+

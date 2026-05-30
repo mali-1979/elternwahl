@@ -1,0 +1,96 @@
+﻿{% extends "base.html" %}
+{% block title %}Abstimmen – {{ info.title }}{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+
+  <div style="margin-bottom:1.75rem;">
+    <h1>Abstimmung</h1>
+    <p class="subtitle">{{ info.school_name }} · {{ info.class_name }}</p>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-error"><span>⚠️</span><div>{{ error }}</div></div>
+  {% endif %}
+
+  {% if success %}
+    <div class="card" style="text-align:center; padding:2.5rem 2rem;">
+      <div style="font-size:3rem; margin-bottom:1rem;">🗳️</div>
+      <h2 style="color:var(--primary);">Stimme abgegeben!</h2>
+      <p class="text-muted">Vielen Dank für deine Teilnahme.<br>Du kannst dieses Fenster nun schließen.</p>
+    </div>
+  {% else %}
+  <div class="card">
+    <form method="post">
+
+      <div class="form-group">
+        <label class="form-label">
+          Name deines Kindes <span style="color:#C0392B">*</span>
+        </label>
+        <input type="text" name="child_name" class="form-control"
+               placeholder="z. B. Lena Muster" required autofocus>
+        <p class="form-hint">Dein Kind muss vorher registriert worden sein. Eine Stimme pro Kind.</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="form-group">
+        <div class="section-label">Kandidat/in auswählen <span style="color:#C0392B">*</span></div>
+
+        {% if candidates %}
+          {% for c in candidates %}
+          <label class="choice-card">
+            <input type="radio" name="candidate_id" value="{{ c.id }}" required>
+            <div style="flex:1;">
+              <div class="choice-title">{{ c.parent_name or '(Name nicht angegeben)' }}</div>
+              <div class="choice-sub">Kind: {{ c.child_name }}</div>
+              {% if c.bio %}
+                <div style="margin-top:.5rem; font-size:.85rem; color:var(--text-mid);
+                            background:var(--cream); border-radius:6px; padding:.5rem .75rem;
+                            border-left:3px solid var(--primary-light);">
+                  {{ c.bio }}
+                </div>
+              {% endif %}
+            </div>
+          </label>
+          {% endfor %}
+        {% else %}
+          <div class="alert alert-warn">
+            <span>⚠️</span><div>Noch keine Kandidaten vorhanden. Bitte wende dich an die Wahlleitung.</div>
+          </div>
+        {% endif %}
+      </div>
+
+      {% if candidates %}
+      <div class="divider"></div>
+
+      <div class="form-group">
+        <label class="choice-card">
+          <input type="checkbox" name="consent" required>
+          <div>
+            <div class="choice-title">Datenschutzhinweis bestätigen <span style="color:#C0392B">*</span></div>
+            <div class="choice-sub">
+              Meine Stimme wird anonymisiert gespeichert. Name und Stimme sind nicht verknüpft.
+              <a href="/datenschutz" target="_blank" style="color:var(--primary);">Mehr erfahren →</a>
+            </div>
+          </div>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-gold btn-lg btn-full">
+        🗳️ Stimme abgeben
+      </button>
+      {% endif %}
+
+    </form>
+  </div>
+
+  <p style="text-align:center; margin-top:1rem; font-size:.82rem; color:var(--text-muted);">
+    Noch nicht registriert?
+    <a href="/teilnehmen" style="color:var(--primary); font-weight:700;">Hier anmelden →</a>
+  </p>
+  {% endif %}
+
+</div>
+{% endblock %}
+

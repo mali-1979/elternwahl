@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Admin-Login – Elternwahl{% endblock %}
+{% block nav_title %}Elternwahl · Admin{% endblock %}
+
+{% block content %}
+<div class="page-narrow" style="max-width:440px;">
+
+  <div style="text-align:center; padding:2rem 0 1.75rem;">
+    <div style="font-size:2.8rem; margin-bottom:.75rem;">🔐</div>
+    <h1>Admin-Login</h1>
+    <p class="subtitle">Nur für die Wahlleitung</p>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-error"><span>⚠️</span><div>{{ error }}</div></div>
+  {% endif %}
+
+  <div class="card">
+    <form method="post">
+      <div class="form-group">
+        <label class="form-label">Passwort</label>
+        <input type="password" name="password" class="form-control form-control-lg"
+               required autofocus autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg btn-full">
+        Anmelden →
+      </button>
+    </form>
+  </div>
+
+  <div style="text-align:center; margin-top:1rem;">
+    <a href="/" style="color:var(--text-muted); font-size:.85rem;">← Zurück zur Startseite</a>
+  </div>
+
+</div>
+{% endblock %}

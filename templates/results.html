@@ -1,0 +1,92 @@
+﻿{% extends "base.html" %}
+{% block title %}Ergebnis – {{ info.title }}{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+
+  <div style="margin-bottom:1.75rem;">
+    <h1>Wahlergebnis</h1>
+    <p class="subtitle">{{ info.school_name }} · {{ info.class_name }}
+      {% if info.election_date %} · {{ info.election_date }}{% endif %}
+    </p>
+  </div>
+
+  {% if tie %}
+  <div class="alert alert-warn">
+    <span>⚠️</span>
+    <div>
+      <strong>Stimmengleichheit!</strong> Die Wahlleitung muss gemäß Schulordnung eine
+      Stichwahl durchführen oder per Los entscheiden.
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-num">{{ total_participants }}</div>
+      <div class="stat-label">Registrierte Familien</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">{{ total_votes }}</div>
+      <div class="stat-label">Abgegebene Stimmen</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">
+        {% if total_participants > 0 %}{{ (total_votes / total_participants * 100)|round|int }}%
+        {% else %}—{% endif %}
+      </div>
+      <div class="stat-label">Wahlbeteiligung</div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="card">
+    {% if results %}
+      {% for r in results %}
+      <div class="result-row">
+        <div class="result-row-header">
+          <div class="result-row-info">
+            <div class="rank-badge {% if loop.first %}first{% endif %}">
+              {% if loop.first %}🏆{% else %}{{ loop.index }}{% endif %}
+            </div>
+            <div>
+              <div class="fw-bold">{{ r.parent_name or '(Name nicht angegeben)' }}</div>
+              <div class="small text-muted">Kind: {{ r.child_name }}</div>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="fw-heavy" style="font-size:1.3rem; color:var(--primary);">{{ r.vote_count }}</div>
+            <div class="small text-muted">
+              {% if total_votes > 0 %}{{ (r.vote_count / total_votes * 100)|round(1) }} %{% else %}—{% endif %}
+            </div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          {% set pct = (r.vote_count / total_votes * 100) if total_votes else 0 %}
+          <div class="progress-bar {% if loop.first %}gold{% endif %}"
+               style="width:{{ pct }}%"></div>
+        </div>
+        {% if r.bio %}
+        <div class="small text-muted mt-sm" style="padding-left:2.4rem;">{{ r.bio }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    {% else %}
+      <div class="alert alert-info" style="margin:0;">
+        <span>ℹ️</span><div>Noch keine Stimmen abgegeben.</div>
+      </div>
+    {% endif %}
+  </div>
+
+  {% if session.get('admin') %}
+  <div style="text-align:center; margin-top:1.5rem;">
+    <a href="/admin/pdf" class="btn btn-primary">
+      📄 Protokoll als PDF exportieren
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+

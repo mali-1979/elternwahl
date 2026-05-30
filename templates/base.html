@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Elternsprecherwahl{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+  <style>
+    /* ── Design Tokens – Waldorf-Ästhetik ── */
+    :root {
+      --primary:       #A82B2B;   /* Waldorf-Rot / Bordeaux   */
+      --primary-dark:  #7D1F1F;
+      --primary-light: #C44040;
+      --primary-pale:  #F9EDED;
+      --primary-ghost: #FDF5F5;
+      --green:         #3D6B45;   /* Akzent: Salbeigrün       */
+      --green-pale:    #EAF2EB;
+      --gold:          #B8832A;   /* Ocker / Erdton           */
+      --gold-pale:     #FBF4E6;
+      --cream:         #FAF6EF;   /* Warmes Cremeweiß         */
+      --cream-dark:    #EDE5D4;
+      --text:          #1E1410;   /* Warmes Schwarzbraun      */
+      --text-mid:      #5A4A3A;
+      --text-muted:    #8A7A6A;
+      --border:        #E0D4C4;
+      --shadow:        rgba(100,40,20,.10);
+      --radius:        14px;
+      --radius-sm:     8px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Lato', system-ui, sans-serif;
+      background: var(--cream);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Navbar ── */
+    .navbar {
+      background: var(--primary);
+      position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 2px 12px rgba(0,0,0,.22);
+    }
+    .navbar-inner {
+      max-width: 1100px; margin: 0 auto;
+      padding: 0 1.5rem;
+      display: flex; align-items: center;
+      justify-content: space-between; height: 64px;
+    }
+    .navbar-brand {
+      display: flex; align-items: center; gap: .7rem;
+      text-decoration: none; color: #fff;
+      font-weight: 900; font-size: 1.1rem; letter-spacing: -.2px;
+    }
+    .navbar-logo {
+      width: 34px; height: 34px;
+      background: rgba(255,255,255,.18);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+    }
+    .navbar-right {
+      display: flex; align-items: center; gap: .75rem;
+    }
+    .navbar-school {
+      color: rgba(255,255,255,.72); font-size: .85rem;
+    }
+    .phase-badge {
+      display: inline-flex; align-items: center; gap: .35rem;
+      padding: .3em .8em; border-radius: 20px;
+      font-size: .78rem; font-weight: 700; letter-spacing: .3px;
+    }
+    .phase-badge.registration { background: #D1FAE5; color: #065F46; }
+    .phase-badge.voting       { background: #FEF3C7; color: #92400E; }
+    .phase-badge.results      { background: #DBEAFE; color: #1E40AF; }
+
+    /* Login button in navbar */
+    .navbar-login-btn {
+      display: flex; align-items: center; gap: .4rem;
+      background: rgba(255,255,255,.15);
+      border: 1.5px solid rgba(255,255,255,.35);
+      color: #fff; border-radius: 8px;
+      padding: .38rem .85rem; font-size: .82rem; font-weight: 700;
+      text-decoration: none; cursor: pointer;
+      font-family: inherit;
+      transition: background .15s;
+    }
+    .navbar-login-btn:hover { background: rgba(255,255,255,.25); }
+    .navbar-login-btn.active { background: rgba(255,255,255,.22); }
+
+    /* ── Layout ── */
+    .page        { max-width: 1100px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+    .page-narrow { max-width: 580px;  margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+    /* ── Cards ── */
+    .card    { background: #fff; border-radius: var(--radius); box-shadow: 0 2px 16px var(--shadow); border: 1px solid var(--border); padding: 2rem; }
+    .card-sm { padding: 1.25rem 1.5rem; }
+
+    /* ── Typography ── */
+    h1 { font-size: 1.8rem; font-weight: 900; margin: 0 0 .25rem; }
+    h2 { font-size: 1.3rem; font-weight: 700; margin: 0 0 1rem; }
+    .subtitle { color: var(--text-muted); font-size: .95rem; margin: 0 0 1.5rem; }
+    .section-label {
+      font-size: .7rem; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--text-muted); margin-bottom: .75rem;
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; gap: .45rem;
+      padding: .65rem 1.4rem; border-radius: var(--radius-sm);
+      font-family: inherit; font-size: .95rem; font-weight: 700;
+      cursor: pointer; border: 2px solid transparent;
+      text-decoration: none; transition: all .18s ease;
+    }
+    .btn-primary   { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-dark); border-color: var(--primary-dark); }
+    .btn-outline   { background: transparent; color: var(--primary); border-color: var(--primary); }
+    .btn-outline:hover { background: var(--primary-pale); }
+    .btn-green     { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-green:hover { background: #2E5236; }
+    .btn-gold      { background: var(--gold); color: #fff; border-color: var(--gold); }
+    .btn-gold:hover  { background: #9A6D22; }
+    .btn-ghost     { background: transparent; color: var(--text-mid); border-color: var(--border); }
+    .btn-ghost:hover { background: var(--cream); }
+    .btn-danger    { background: transparent; color: #C0392B; border-color: #FADBD8; }
+    .btn-danger:hover { background: #FDEDEC; }
+    .btn-lg   { padding: .85rem 2rem; font-size: 1.05rem; }
+    .btn-sm   { padding: .4rem .9rem; font-size: .82rem; }
+    .btn-full { width: 100%; justify-content: center; }
+
+    /* ── Forms ── */
+    .form-group { margin-bottom: 1.25rem; }
+    label.form-label {
+      display: block; font-weight: 700; font-size: .9rem;
+      margin-bottom: .4rem; color: var(--text);
+    }
+    label.form-label .optional { font-weight: 400; color: var(--text-muted); font-size: .82rem; }
+    .form-control {
+      width: 100%; padding: .65rem .9rem;
+      border: 2px solid var(--border); border-radius: var(--radius-sm);
+      font-family: inherit; font-size: .95rem; color: var(--text);
+      background: #fff; transition: border-color .15s; outline: none;
+    }
+    .form-control:focus { border-color: var(--primary-light); }
+    textarea.form-control { resize: vertical; min-height: 90px; }
+    .form-hint { font-size: .8rem; color: var(--text-muted); margin-top: .3rem; }
+
+    /* ── Alerts ── */
+    .alert {
+      padding: .9rem 1.1rem; border-radius: var(--radius-sm); font-size: .92rem;
+      display: flex; align-items: flex-start; gap: .6rem; margin-bottom: 1.25rem;
+    }
+    .alert-error   { background: #FDEDEC; border: 1px solid #F5CCC9; color: #922B21; }
+    .alert-success { background: #D5F5E3; border: 1px solid #A9DFBF; color: #1E8449; }
+    .alert-info    { background: var(--primary-pale); border: 1px solid #E8B8B8; color: var(--primary-dark); }
+    .alert-warn    { background: var(--gold-pale); border: 1px solid #F5CBA7; color: #7E5109; }
+
+    /* ── Choice cards (radio/checkbox) ── */
+    .choice-card {
+      border: 2px solid var(--border); border-radius: var(--radius-sm);
+      padding: 1rem 1.1rem; cursor: pointer;
+      transition: border-color .15s, background .15s;
+      display: flex; align-items: flex-start; gap: .8rem; margin-bottom: .6rem;
+    }
+    .choice-card:has(input:checked) { border-color: var(--primary); background: var(--primary-ghost); }
+    .choice-card input[type=radio],
+    .choice-card input[type=checkbox] {
+      margin-top: .2rem; width: 1.15em; height: 1.15em;
+      accent-color: var(--primary); flex-shrink: 0;
+    }
+    .choice-card .choice-title { font-weight: 700; font-size: .95rem; }
+    .choice-card .choice-sub   { font-size: .82rem; color: var(--text-muted); }
+
+    /* ── Table ── */
+    .data-table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+    .data-table th {
+      background: var(--primary-ghost); color: var(--primary-dark);
+      font-weight: 700; font-size: .78rem; letter-spacing: .5px;
+      text-transform: uppercase; padding: .7rem 1rem;
+      text-align: left; border-bottom: 2px solid var(--border);
+    }
+    .data-table td { padding: .75rem 1rem; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .data-table tr:last-child td { border-bottom: none; }
+    .data-table tr:hover td { background: var(--primary-ghost); }
+
+    /* ── Phase stepper ── */
+    .phase-stepper {
+      display: flex; border-radius: var(--radius-sm);
+      overflow: hidden; border: 2px solid var(--border);
+    }
+    .phase-step {
+      flex: 1; text-align: center; padding: .9rem .5rem;
+      font-size: .85rem; font-weight: 700; cursor: pointer;
+      border: none; font-family: inherit; transition: background .15s;
+      border-right: 1px solid var(--border); background: #fff; color: var(--text-muted);
+    }
+    .phase-step:last-child { border-right: none; }
+    .phase-step.active-registration { background: #D1FAE5; color: #065F46; }
+    .phase-step.active-voting       { background: #FEF3C7; color: #92400E; }
+    .phase-step.active-results      { background: #DBEAFE; color: #1E40AF; }
+    .phase-step:hover:not([class*="active"]) { background: var(--primary-ghost); }
+
+    /* ── Stats ── */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+    .stat-card  { background: var(--primary-ghost); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 1rem; text-align: center; }
+    .stat-num   { font-size: 2rem; font-weight: 900; color: var(--primary); line-height: 1; }
+    .stat-label { font-size: .78rem; color: var(--text-muted); margin-top: .25rem; }
+
+    /* ── Progress ── */
+    .progress-wrap { background: var(--cream-dark); border-radius: 99px; height: 10px; }
+    .progress-bar  { background: var(--primary); height: 10px; border-radius: 99px; transition: width .4s; }
+    .progress-bar.gold { background: var(--gold); }
+
+    /* ── Result rows ── */
+    .result-row        { margin-bottom: 1.25rem; }
+    .result-row-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .4rem; }
+    .result-row-info   { display: flex; align-items: center; gap: .6rem; }
+    .rank-badge {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .78rem; font-weight: 700;
+      background: var(--cream-dark); color: var(--text-muted); flex-shrink: 0;
+    }
+    .rank-badge.first { background: var(--gold); color: #fff; }
+
+    /* ── Utility ── */
+    .divider         { height: 1px; background: var(--border); margin: 1.5rem 0; }
+    .text-muted      { color: var(--text-muted); }
+    .text-primary    { color: var(--primary); }
+    .text-green      { color: var(--green); }
+    .text-gold       { color: var(--gold); }
+    .fw-bold         { font-weight: 700; }
+    .fw-heavy        { font-weight: 900; }
+    .d-flex          { display: flex; }
+    .align-center    { align-items: center; }
+    .justify-between { justify-content: space-between; }
+    .gap-sm { gap: .5rem; }
+    .gap-md { gap: 1rem; }
+    .mt-sm { margin-top: .5rem; }
+    .mt-md { margin-top: 1rem; }
+    .mt-lg { margin-top: 2rem; }
+    .mb-0  { margin-bottom: 0; }
+    .small { font-size: .82rem; }
+    .tag {
+      display: inline-flex; align-items: center; gap: .3rem;
+      background: var(--primary-pale); color: var(--primary);
+      border-radius: 20px; padding: .2em .7em;
+      font-size: .75rem; font-weight: 700;
+    }
+    .tag.green { background: var(--green-pale); color: var(--green); }
+
+    /* ── Footer ── */
+    .site-footer {
+      text-align: center; padding: 2rem 1rem; font-size: .8rem;
+      color: var(--text-muted); border-top: 1px solid var(--border); margin-top: 3rem;
+    }
+    .site-footer a { color: var(--primary); text-decoration: none; }
+    .site-footer a:hover { text-decoration: underline; }
+
+    /* ── Responsive ── */
+    @media (max-width: 640px) {
+      .navbar-school { display: none; }
+      .page, .page-narrow { padding: 1.5rem 1rem; }
+      .card { padding: 1.25rem; }
+      h1 { font-size: 1.4rem; }
+      .hide-mobile { display: none !important; }
+    }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="navbar-inner">
+
+    <!-- Left: Logo + Title -->
+    <a class="navbar-brand" href="/">
+      <span class="navbar-logo">🎓</span>
+      {% block nav_title %}{{ info.title if info else 'Elternwahl' }}{% endblock %}
+    </a>
+
+    <!-- Right: School info + phase + login -->
+    <div class="navbar-right">
+      {% if info and info.school_name %}
+        <span class="navbar-school hide-mobile">
+          {{ info.school_name }}{% if info.class_name %} · {{ info.class_name }}{% endif %}
+        </span>
+      {% endif %}
+
+      {% if info %}
+        {% if info.phase == 'registration' %}
+          <span class="phase-badge registration">● Anmeldung</span>
+        {% elif info.phase == 'voting' %}
+          <span class="phase-badge voting">● Abstimmung</span>
+        {% elif info.phase == 'results' %}
+          <span class="phase-badge results">● Ergebnis</span>
+        {% endif %}
+      {% endif %}
+
+      {% if session.get('admin') %}
+        <a href="/admin" class="navbar-login-btn active">
+          ⚙️ <span class="hide-mobile">Admin</span>
+        </a>
+        <a href="/admin/logout" class="navbar-login-btn" title="Abmelden">
+          ↩ <span class="hide-mobile">Abmelden</span>
+        </a>
+      {% else %}
+        <a href="/admin/login" class="navbar-login-btn">
+          🔐 <span class="hide-mobile">Admin-Login</span>
+        </a>
+      {% endif %}
+    </div>
+
+  </div>
+</nav>
+
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+  <a href="/datenschutz">Datenschutzerklärung</a>
+  &nbsp;·&nbsp;
+  <a href="/admin/login">Admin</a>
+  &nbsp;·&nbsp;
+  <span>Elternwahl-Tool</span>
+</footer>
+
+{% block scripts %}{% endblock %}
+</body>
+</html>

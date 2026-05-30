@@ -1,0 +1,80 @@
+﻿{% extends "base.html" %}
+{% block title %}Ersteinrichtung – Elternwahl{% endblock %}
+{% block nav_title %}Elternwahl · Ersteinrichtung{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+
+  <div style="text-align:center; padding:1.5rem 0 2rem;">
+    <div style="font-size:3rem; margin-bottom:.75rem;">⚙️</div>
+    <h1>Ersteinrichtung</h1>
+    <p class="subtitle">Einmalig einrichten, dann kann die Wahl starten.</p>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-error"><span>⚠️</span><div>{{ error }}</div></div>
+  {% endif %}
+
+  <div class="card">
+    <form method="post">
+
+      <div class="section-label">Schule & Klasse</div>
+
+      <div class="form-group">
+        <label class="form-label">Schulname <span style="color:#C0392B">*</span></label>
+        <input type="text" name="school_name" class="form-control"
+               placeholder="z. B. Grundschule Sonnenhang" required autofocus>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Klasse <span style="color:#C0392B">*</span></label>
+        <input type="text" name="class_name" class="form-control"
+               placeholder="z. B. 3b">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Titel der Wahl <span class="optional">(optional)</span></label>
+        <input type="text" name="election_title" class="form-control"
+               placeholder="Elternsprecherwahl" value="Elternsprecherwahl">
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-label">Wahldetails</div>
+
+      <div class="form-group">
+        <label class="form-label">Name der Wahlleitung <span class="optional">(optional)</span></label>
+        <input type="text" name="wahlleitung" class="form-control"
+               placeholder="z. B. Frau Schmidt (Klassenlehrerin)">
+        <p class="form-hint">Erscheint auf dem PDF-Protokoll.</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Wahldatum <span class="optional">(optional)</span></label>
+        <input type="date" name="election_date" class="form-control">
+      </div>
+
+      <div class="divider"></div>
+      <div class="section-label">Admin-Zugang</div>
+
+      <div class="form-group">
+        <label class="form-label">Admin-Passwort <span style="color:#C0392B">*</span></label>
+        <input type="password" name="password" class="form-control"
+               placeholder="Sicheres Passwort wählen" required autocomplete="new-password">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Passwort bestätigen <span style="color:#C0392B">*</span></label>
+        <input type="password" name="password2" class="form-control"
+               placeholder="Passwort wiederholen" required autocomplete="new-password">
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-full" style="margin-top:.5rem;">
+        🚀 Wahl einrichten & starten
+      </button>
+
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+

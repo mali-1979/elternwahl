@@ -1,0 +1,76 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ info.title }} – {{ info.school_name }}{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+
+  <!-- Hero -->
+  <div style="text-align:center; padding: 1.5rem 0 2rem;">
+    <div style="font-size:3.5rem; margin-bottom:1rem;">🌿</div>
+    <h1>{{ info.title }}</h1>
+    <p class="subtitle">{{ info.school_name }} &nbsp;·&nbsp; {{ info.class_name }}
+      {% if info.election_date %}<br><span class="small">Wahldatum: {{ info.election_date }}</span>{% endif %}
+    </p>
+  </div>
+
+  <!-- Status card -->
+  <div class="card" style="margin-bottom:1.5rem;">
+    {% if info.phase == 'registration' %}
+      <div class="alert alert-info" style="margin-bottom:1.25rem;">
+        <span>📋</span>
+        <div><strong>Phase 1: Anmeldung läuft</strong><br>
+        Eltern können sich anmelden und optional zur Wahl stellen.</div>
+      </div>
+    {% elif info.phase == 'voting' %}
+      <div class="alert alert-warn" style="margin-bottom:1.25rem;">
+        <span>🗳️</span>
+        <div><strong>Phase 2: Abstimmung läuft</strong><br>
+        Jede Familie hat eine Stimme (pro Kind).</div>
+      </div>
+    {% elif info.phase == 'results' %}
+      <div class="alert alert-success" style="margin-bottom:1.25rem;">
+        <span>🏆</span>
+        <div><strong>Wahl abgeschlossen</strong><br>
+        Das Ergebnis ist veröffentlicht.</div>
+      </div>
+    {% endif %}
+
+    <!-- QR Code -->
+    <div style="text-align:center; margin-bottom:1.25rem;">
+      <img src="/qr" alt="QR-Code zur Wahl"
+           style="max-width:220px; width:100%; border-radius:12px;
+                  border:3px solid var(--border); padding:8px; background:#fff;">
+    </div>
+
+    <p style="text-align:center; font-size:.88rem; color:var(--text-muted); margin:0 0 1rem;">
+      QR-Code scannen <em>oder</em>
+      <a href="{{ target_url }}" style="color:var(--primary); font-weight:700;">direkt öffnen →</a>
+    </p>
+
+    {% if info.phase == 'results' %}
+      <a href="/ergebnis" class="btn btn-primary btn-lg btn-full">Ergebnis anzeigen →</a>
+    {% endif %}
+  </div>
+
+  <!-- How it works -->
+  <div class="card card-sm" style="background:var(--primary-ghost);">
+    <div class="section-label">So funktioniert es</div>
+    <div style="display:flex; flex-direction:column; gap:.6rem;">
+      <div style="display:flex; gap:.75rem; align-items:flex-start;">
+        <span style="background:var(--primary); color:#fff; border-radius:50%; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:700; flex-shrink:0; margin-top:.1rem;">1</span>
+        <div><strong>Anmeldung</strong> – Eltern registrieren ihr Kind und können sich zur Wahl stellen.</div>
+      </div>
+      <div style="display:flex; gap:.75rem; align-items:flex-start;">
+        <span style="background:var(--primary); color:#fff; border-radius:50%; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:700; flex-shrink:0; margin-top:.1rem;">2</span>
+        <div><strong>Abstimmung</strong> – Jede Familie gibt eine Stimme ab (1 Stimme pro Kind).</div>
+      </div>
+      <div style="display:flex; gap:.75rem; align-items:flex-start;">
+        <span style="background:var(--primary); color:#fff; border-radius:50%; width:24px; height:24px; display:flex; align-items:center; justify-content:center; font-size:.75rem; font-weight:700; flex-shrink:0; margin-top:.1rem;">3</span>
+        <div><strong>Ergebnis</strong> – Stimmen werden ausgezählt und als Protokoll exportiert.</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+

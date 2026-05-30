@@ -1,0 +1,106 @@
+﻿{% extends "base.html" %}
+{% block title %}Anmelden – {{ info.title }}{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+
+  <div style="margin-bottom:1.75rem;">
+    <h1>Anmeldung</h1>
+    <p class="subtitle">{{ info.school_name }} · {{ info.class_name }}</p>
+  </div>
+
+  {% if error %}
+    <div class="alert alert-error"><span>⚠️</span><div>{{ error }}</div></div>
+  {% endif %}
+
+  {% if success %}
+    <div class="card" style="text-align:center; padding:2.5rem 2rem;">
+      <div style="font-size:3rem; margin-bottom:1rem;">✅</div>
+      <h2 style="color:var(--primary);">{{ success }}</h2>
+      <p class="text-muted" style="margin-bottom:1.5rem;">Du kannst dieses Fenster nun schließen.</p>
+      {% if info.phase == 'voting' %}
+        <a href="/waehlen" class="btn btn-primary">Jetzt abstimmen →</a>
+      {% endif %}
+    </div>
+  {% else %}
+  <div class="card">
+    <form method="post">
+
+      <div class="form-group">
+        <label class="form-label">
+          Name des Kindes <span style="color:#C0392B">*</span>
+        </label>
+        <input type="text" name="child_name" class="form-control"
+               placeholder="z. B. Lena Muster" required autofocus>
+        <p class="form-hint">Es gilt eine Stimme pro Kind, nicht pro Elternteil.</p>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">
+          Name des Elternteils <span class="optional">(optional)</span>
+        </label>
+        <input type="text" name="parent_name" class="form-control"
+               placeholder="z. B. Maria Muster">
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Kandidatur -->
+      <div class="form-group">
+        <div class="section-label">Möchtest du zur Wahl stehen?</div>
+        <label class="choice-card">
+          <input type="checkbox" name="is_candidate" id="candidate">
+          <div>
+            <div class="choice-title">Ja, ich stelle mich zur Wahl</div>
+            <div class="choice-sub">Als Elternsprecher/in für {{ info.class_name }}</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Bio (shown when candidate is checked) -->
+      <div class="form-group" id="bio-group" style="display:none;">
+        <label class="form-label">
+          Kurze Vorstellung <span class="optional">(optional, max. 300 Zeichen)</span>
+        </label>
+        <textarea name="bio" class="form-control" maxlength="300"
+                  placeholder="Warum möchtest du Elternsprecher/in werden?"></textarea>
+        <p class="form-hint">Wird den anderen Eltern bei der Abstimmung angezeigt.</p>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Consent -->
+      <div class="form-group">
+        <label class="choice-card">
+          <input type="checkbox" name="consent" required>
+          <div>
+            <div class="choice-title">Datenschutzerklärung akzeptieren <span style="color:#C0392B">*</span></div>
+            <div class="choice-sub">
+              Ich stimme der Verarbeitung meiner Daten für die Durchführung dieser Wahl zu.
+              Die Daten werden nach der Wahl gelöscht.
+              <a href="/datenschutz" target="_blank" style="color:var(--primary);">Datenschutzerklärung lesen →</a>
+            </div>
+          </div>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-lg btn-full">
+        Jetzt anmelden →
+      </button>
+    </form>
+  </div>
+  {% endif %}
+
+</div>
+
+{% block scripts %}
+<script>
+  const cb = document.getElementById('candidate');
+  const bg = document.getElementById('bio-group');
+  if(cb) cb.addEventListener('change', () => {
+    bg.style.display = cb.checked ? 'block' : 'none';
+  });
+</script>
+{% endblock %}
+{% endblock %}
+
